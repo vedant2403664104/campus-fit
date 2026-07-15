@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: campusfit
+  template:
+    metadata:
+      labels:
+        app: campusfit
+    spec:
+      containers:
+      - name: campusfit-container
+        image: vvedantrathod/campusfit-app:latest
+        ports:
+        - containerPort: 3000
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        env:
+        - name: PORT
+          valueFrom:
+            configMapKeyRef:
+              name: app-configmap
+              key: PORT
+        - name: APP_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: app-configmap
+              key: APP_ENV
+        - name: MONGO_URI
+          value: "mongodb://admin:password123@mongodb-service:27017/test?authSource=admin"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 15
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 10
+          periodSeconds: 5
